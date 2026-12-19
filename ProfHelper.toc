@@ -52,6 +52,7 @@ UI\Route\RouteTab.lua
 UI\Shopping\SourceText.lua
 UI\Shopping\ShoppingRow.lua
 UI\Shopping\ShoppingTab.lua
+UI\Places\PlaceColumns.lua
 UI\Places\PlacesTab.lua
 UI\Auction\AuctionRow.lua
 UI\Auction\AuctionViews.lua

@@ -54,6 +54,14 @@ local function OnAction(place)
     ns.Waypoints.Set(place)
 end
 
+local function ShowFullText(row)
+    GameTooltip:SetOwner(row, "ANCHOR_CURSOR")
+    GameTooltip:AddLine(row.title:GetText(), 1, 1, 1)
+    GameTooltip:AddLine(row.kindLabel:GetText())
+    GameTooltip:AddLine(row.where:GetText(), 0.8, 0.8, 0.8, true)
+    GameTooltip:Show()
+end
+
 local function BuildRow(row)
     UI.AddRowBackground(row)
     row.kindLabel = UI.Text(row, "GameFontNormal")
@@ -66,21 +74,23 @@ local function BuildRow(row)
     row.title = UI.Text(row, "GameFontHighlight")
     row.title:SetPoint("LEFT", row.kindLabel, "RIGHT", 8, 0)
     row.title:SetWidth(210)
-    row:SetScript("OnSizeChanged", function(self, width)
-        self.title:SetWidth(math.max(210, (width - 260) * 0.45))
-    end)
     row.where = UI.Text(row, "GameFontHighlightSmall")
     row.where:SetPoint("LEFT", row.title, "RIGHT", 8, 0)
     row.where:SetPoint("RIGHT", row.action, "LEFT", -8, 0)
+    row:EnableMouse(true)
+    row:SetScript("OnEnter", ShowFullText)
+    row:SetScript("OnLeave", UI.HideTooltip)
+    row:SetScript("OnSizeChanged", UI.PlaceColumns.Apply)
 end
 
 local function BindRow(row, data)
     local place, neededRank = data.place, data.neededRank
     row.place = place
-    local kindText, title, where = DESCRIBERS[place.kind](place)
-    row.kindLabel:SetText(kindText)
-    row.title:SetText(title)
-    row.where:SetText(where)
+    row.columns = data.columns
+    row.kindLabel:SetText(data.kindText)
+    row.title:SetText(data.title)
+    row.where:SetText(data.where)
+    UI.PlaceColumns.Apply(row)
     local hasTarget = place.kind == "zone" or (place.x ~= nil and place.y ~= nil)
     row.action:SetShown(place.kind ~= "hint" and hasTarget)
     row.action:SetText(place.kind == "zone" and L.MAP or L.MARK)
@@ -88,15 +98,27 @@ local function BindRow(row, data)
     UI.SetRowEmphasis(row, isNeeded and UI.Colors.current or nil)
 end
 
+local function BuildItems(model)
+    local neededRank = model.training and model.training.rank.key
+    local items = {}
+    for _, place in ipairs(ns.PlacesBuilder.Build(model)) do
+        local kindText, title, where = DESCRIBERS[place.kind](place)
+        table.insert(items, { place = place, neededRank = neededRank, kindText = kindText, title = title, where = where })
+    end
+    return items
+end
+
 function ns.UI.PlacesTab.Create(parent)
     local tab = CreateFrame("Frame", nil, parent)
     tab:SetAllPoints()
     tab.list = UI.CreateScrollList(tab, ROW_HEIGHT, BuildRow, BindRow)
+    tab.measure = UI.Text(tab, "GameFontNormal")
+    tab.measure:Hide()
     function tab:Update(model)
-        local neededRank = model.training and model.training.rank.key
-        local items = {}
-        for _, place in ipairs(ns.PlacesBuilder.Build(model)) do
-            table.insert(items, { place = place, neededRank = neededRank })
+        local items = BuildItems(model)
+        local columns = UI.PlaceColumns.Measure(self.measure, items)
+        for _, item in ipairs(items) do
+            item.columns = columns
         end
         self.list:SetItems(items)
     end
