@@ -18,6 +18,7 @@ Data\Items\Crafting.lua
 Data\Items\Fishing.lua
 Data\Items\Cooking.lua
 Data\Items\FirstAid.lua
+Data\Items\Potions.lua
 Data\Routes\Blacksmithing.lua
 Data\Routes\Mining.lua
 Data\Routes\Cooking.lua
