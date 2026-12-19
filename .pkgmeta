@@ -1,0 +1,5 @@
+package-as: ProfHelper
+
+ignore:
+  - tools
+  - previews

@@ -2,7 +2,7 @@
 ## Title: ProfHelper
 ## Notes: Planificador de profesiones para WoW Forever: ruta, materiales, costo en subasta y lugares.
 ## Notes-esMX: Planificador de profesiones para WoW Forever: ruta, materiales, costo en subasta y lugares.
-## Version: 0.2.0
+## Version: @project-version@
 ## IconTexture: Interface\AddOns\ProfHelper\Media\ProfHelper
 ## SavedVariables: ProfHelperDB
 ## OptionalDeps: Auctionator, TomTom
