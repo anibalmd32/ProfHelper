@@ -89,6 +89,8 @@ ns.L = {
     NOT_ENOUGH_REAGENTS = "No tienes materiales para craftear esto.",
 
     AUCTION_PANEL_TITLE = "ProfHelper · %s",
+    AUCTION_TOTAL = "Total a comprar",
+    AUCTION_TOTAL_UNKNOWN = "%d sin precio, no incluidos",
     LOADED = "Listo. Escribe /ph para abrir.",
     MINIMAP_HINT = "Clic: abrir o cerrar · Clic derecho: Compras · Arrastrar: mover",
     MAP_ID = "Mapa actual: %s (%s)",
