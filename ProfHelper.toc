@@ -53,6 +53,8 @@ UI\Shopping\SourceText.lua
 UI\Shopping\ShoppingRow.lua
 UI\Shopping\ShoppingTab.lua
 UI\Places\PlacesTab.lua
+UI\Auction\AuctionRow.lua
+UI\Auction\AuctionViews.lua
 UI\Auction\AuctionPanel.lua
 UI\MainFrame.lua
 UI\MinimapButton.lua

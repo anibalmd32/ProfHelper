@@ -5,42 +5,30 @@ ns.UI.AuctionPanel = {}
 local UI = ns.UI
 local L = ns.L
 local ROW_HEIGHT = 36
+local VIEWS = {
+    { key = "total", label = "AUCTION_VIEW_TOTAL", build = function(model) return UI.AuctionViews.TotalItems(model) end },
+    { key = "steps", label = "AUCTION_VIEW_STEPS", build = function(model) return UI.AuctionViews.StepItems(model) end },
+}
 
 local panel
 
-local function BuildRow(row)
-    UI.AddRowBackground(row)
-    row.icon = UI.Icon(row, 26)
-    row.icon:SetPoint("LEFT", 6, 0)
-    row.title = UI.Text(row, "GameFontHighlightSmall")
-    row.title:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 6, 0)
-    row.title:SetPoint("RIGHT", -6, 0)
-    row.detail = UI.Text(row, "GameFontNormalSmall")
-    row.detail:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 6, 0)
-    row.detail:SetPoint("RIGHT", -6, 0)
-    row:EnableMouse(true)
-    row:SetScript("OnMouseUp", function(self)
-        ns.AuctionSearch.Find(self.itemID)
-    end)
-    row:SetScript("OnEnter", function(self)
-        UI.SetRowEmphasis(self, UI.Colors.current)
-        UI.ItemTooltip(self, self.itemID)
-    end)
-    row:SetScript("OnLeave", function(self)
-        UI.SetRowEmphasis(self, nil)
-        UI.HideTooltip()
-    end)
+local function Settings()
+    return ns.Database.Get().ui
 end
 
-local function BindRow(row, line)
-    row.itemID = line.itemID
-    row.icon:SetTexture(ns.ItemInfo.Icon(line.itemID))
-    row.title:SetText(ns.ItemInfo.Name(line.itemID))
-    row.detail:SetText(string.format(L.MISSING, line.missing) .. " · " .. UI.Money(line.missingCost, line.unitPrice ~= nil))
-    UI.SetRowEmphasis(row, nil)
+local function CreateViewSwitch(owner)
+    owner.viewButtons = {}
+    for index, view in ipairs(VIEWS) do
+        local button = UI.Button(owner, L[view.label], 136, function()
+            Settings().auctionView = view.key
+            ns.UI.AuctionPanel.Refresh()
+        end)
+        button:SetPoint("TOPLEFT", index == 1 and 10 or 152, -30)
+        owner.viewButtons[view.key] = button
+    end
 end
 
-local function CreateButtons(owner)
+local function CreateFooter(owner)
     owner.scan = UI.Button(owner, L.SCAN_PRICES, 136, function()
         ns.AuctionScanner.Start(owner.itemIDs or {})
     end)
@@ -79,21 +67,46 @@ local function Create()
     if panel.CloseButton then
         panel.CloseButton:Hide()
     end
-    CreateButtons(panel)
+    CreateViewSwitch(panel)
+    CreateFooter(panel)
     local listArea = CreateFrame("Frame", nil, panel, "InsetFrameTemplate")
-    listArea:SetPoint("TOPLEFT", 8, -60)
+    listArea:SetPoint("TOPLEFT", 8, -58)
     listArea:SetPoint("BOTTOMRIGHT", -8, 104)
-    panel.list = UI.CreateScrollList(listArea, ROW_HEIGHT, BuildRow, BindRow)
+    panel.list = UI.CreateScrollList(listArea, ROW_HEIGHT, UI.AuctionRow.Build, UI.AuctionRow.Bind)
     panel.empty = UI.Text(listArea, "GameFontNormal", "CENTER")
     panel.empty:SetPoint("CENTER")
+end
+
+local function SelectedView()
+    for _, view in ipairs(VIEWS) do
+        if view.key == Settings().auctionView then
+            return view
+        end
+    end
+    return VIEWS[1]
+end
+
+local function ShowView(owner, model)
+    local view = SelectedView()
+    for key, button in pairs(owner.viewButtons) do
+        button:SetEnabled(key ~= view.key)
+    end
+    local items = view.build(model)
+    owner.list:SetItems(items)
+    owner.empty:SetText(#items == 0 and L.NOTHING_TO_BUY or "")
+end
+
+local function CraftModel()
+    local skillLine = Settings().selectedSkillLine
+    local isCraft = ns.Professions[skillLine].kind == "craft"
+    return ns.Planner.Build(isCraft and skillLine or ns.SkillLines.BLACKSMITHING)
 end
 
 function ns.UI.AuctionPanel.Refresh()
     if not (panel and panel:IsShown()) then
         return
     end
-    local skillLine = ns.Database.Get().ui.selectedSkillLine
-    local model = ns.Planner.Build(ns.Professions[skillLine].kind == "craft" and skillLine or ns.SkillLines.BLACKSMITHING)
+    local model = CraftModel()
     panel.model = model
     panel.lines = UI.ShoppingTab.AuctionLines(model)
     panel.itemIDs = {}
@@ -102,9 +115,8 @@ function ns.UI.AuctionPanel.Refresh()
     end
     panel:SetTitle(string.format(L.AUCTION_PANEL_TITLE, model.name))
     panel:SetPortraitToAsset(model.icon)
-    panel.list:SetItems(panel.lines)
+    ShowView(panel, model)
     UpdateTotal(panel)
-    panel.empty:SetText(#panel.lines == 0 and L.NOTHING_TO_BUY or "")
     panel.scan:SetEnabled(#panel.lines > 0 and not ns.AuctionScanner.IsBusy())
     panel.export:SetEnabled(#panel.lines > 0 and ns.AuctionSearch.HasAuctionator())
 end

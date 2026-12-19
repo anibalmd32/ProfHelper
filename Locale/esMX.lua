@@ -90,6 +90,11 @@ ns.L = {
 
     AUCTION_PANEL_TITLE = "ProfHelper · %s",
     AUCTION_TOTAL = "Total a comprar",
+    AUCTION_VIEW_TOTAL = "Total",
+    AUCTION_VIEW_STEPS = "Por nivel",
+    STEP_HEADER = "%d–%d · %s ×%d",
+    STEP_COST = "Costo del paso: %s",
+    STEP_MATERIAL = "Necesitas %d · tienes %d",
     AUCTION_TOTAL_UNKNOWN = "%d sin precio, no incluidos",
     LOADED = "Listo. Escribe /ph para abrir.",
     MINIMAP_HINT = "Clic: abrir o cerrar · Clic derecho: Compras · Arrastrar: mover",

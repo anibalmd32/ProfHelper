@@ -10,7 +10,7 @@ local DEFAULTS = {
     prices = {},
     vendors = {},
     recipes = {},
-    ui = { selectedSkillLine = 164, selectedTab = 1 },
+    ui = { selectedSkillLine = 164, selectedTab = 1, auctionView = "total" },
 }
 
 local function ApplyDefaults(target, defaults)
