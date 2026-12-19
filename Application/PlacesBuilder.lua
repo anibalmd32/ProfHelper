@@ -69,11 +69,17 @@ local function CurrentGathers(step)
     return gathers
 end
 
+local function ItemZones(itemID)
+    local gather = ns.Items[itemID].gather
+    local source = gather.fromOre and ns.Items[gather.fromOre].gather or gather
+    return source.zones or {}
+end
+
 local function ZonesFor(step, itemID, faction)
     if step.zones then
         return step.zones[faction] or step.zones.Both or {}
     end
-    return ns.Items[itemID].gather.zones
+    return ItemZones(itemID)
 end
 
 local function AddZone(zones, zoneKey, itemID, skill)
