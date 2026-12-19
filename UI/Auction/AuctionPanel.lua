@@ -24,6 +24,7 @@ local function CreateViewSwitch(owner)
             ns.UI.AuctionPanel.Refresh()
         end)
         button:SetPoint("TOPLEFT", index == 1 and 10 or 152, -30)
+        UI.AddSelectionMarker(button)
         owner.viewButtons[view.key] = button
     end
 end
@@ -89,7 +90,7 @@ end
 local function ShowView(owner, model)
     local view = SelectedView()
     for key, button in pairs(owner.viewButtons) do
-        button:SetEnabled(key ~= view.key)
+        UI.SetSelected(button, key == view.key)
     end
     local items = view.build(model)
     owner.list:SetItems(items)

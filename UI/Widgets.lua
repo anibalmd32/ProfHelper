@@ -82,3 +82,24 @@ function ns.UI.AttachDetailTooltip(row)
     end)
     row:SetScript("OnLeave", ns.UI.HideTooltip)
 end
+
+function ns.UI.AddSelectionMarker(button)
+    local marker = button:CreateTexture(nil, "OVERLAY")
+    marker:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 4, 1)
+    marker:SetPoint("TOPRIGHT", button, "BOTTOMRIGHT", -4, 1)
+    marker:SetHeight(3)
+    marker:SetColorTexture(1.0, 0.82, 0.0, 1)
+    marker:Hide()
+    button.selectionMarker = marker
+end
+
+function ns.UI.SetSelected(button, isSelected)
+    button.selectionMarker:SetShown(isSelected)
+    if isSelected then
+        button:LockHighlight()
+        button:GetFontString():SetTextColor(1.0, 0.82, 0.0)
+    else
+        button:UnlockHighlight()
+        button:GetFontString():SetTextColor(0.8, 0.8, 0.8)
+    end
+end

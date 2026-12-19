@@ -39,6 +39,7 @@ local function CreateProfessionSwitch(owner)
             ns.UI.MainFrame.Refresh()
         end)
         button:SetPoint("TOPLEFT", previous or owner.header, previous and "TOPRIGHT" or "TOPLEFT", previous and 4 or 0, 0)
+        UI.AddSelectionMarker(button)
         owner.switches[skillLine] = button
         previous = button
     end
@@ -88,7 +89,7 @@ function ns.UI.MainFrame.Refresh()
     local model = ns.Planner.Build(skillLine)
     frame:SetPortraitToAsset(model.icon)
     for switchSkillLine, button in pairs(frame.switches) do
-        button:SetEnabled(switchSkillLine ~= skillLine)
+        UI.SetSelected(button, switchSkillLine == skillLine)
     end
     UI.Header.Update(frame.header, model)
     local selected = Settings().selectedTab
