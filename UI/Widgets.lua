@@ -1,0 +1,84 @@
+local _, ns = ...
+
+ns.UI = ns.UI or {}
+
+ns.UI.Colors = {
+    current = CreateColor(1.0, 0.82, 0.0),
+    done = CreateColor(0.5, 0.5, 0.5),
+    ready = CreateColor(0.25, 1.0, 0.25),
+    warning = CreateColor(1.0, 0.5, 0.25),
+    muted = CreateColor(0.7, 0.7, 0.7),
+}
+
+function ns.UI.Text(parent, fontObject, justify)
+    local text = parent:CreateFontString(nil, "OVERLAY", fontObject or "GameFontHighlight")
+    text:SetJustifyH(justify or "LEFT")
+    text:SetWordWrap(false)
+    return text
+end
+
+function ns.UI.Button(parent, label, width, onClick)
+    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    button:SetSize(width, 22)
+    button:SetText(label)
+    button:SetScript("OnClick", onClick)
+    return button
+end
+
+function ns.UI.Icon(parent, size)
+    local icon = parent:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(size, size)
+    icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    return icon
+end
+
+function ns.UI.Money(copper, known)
+    if known == false then
+        return ns.L.PRICE_UNKNOWN
+    end
+    if not copper or copper <= 0 then
+        return "—"
+    end
+    return GetMoneyString(math.floor(copper), true)
+end
+
+function ns.UI.Colorize(color, text)
+    return color:WrapTextInColorCode(text)
+end
+
+function ns.UI.ItemTooltip(owner, itemID)
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    GameTooltip:SetItemByID(itemID)
+    GameTooltip:Show()
+end
+
+function ns.UI.HideTooltip()
+    GameTooltip:Hide()
+end
+
+function ns.UI.ItemNames(itemIDs)
+    local names = {}
+    for _, itemID in ipairs(itemIDs or {}) do
+        table.insert(names, ns.ItemInfo.Name(itemID))
+    end
+    return table.concat(names, ", ")
+end
+
+function ns.UI.ZoneNames(zoneKeys)
+    local names = {}
+    for _, zoneKey in ipairs(zoneKeys or {}) do
+        table.insert(names, ns.Waypoints.ZoneName(zoneKey))
+    end
+    return table.concat(names, ", ")
+end
+
+function ns.UI.AttachDetailTooltip(row)
+    row:EnableMouse(true)
+    row:SetScript("OnEnter", function(self)
+        ns.UI.ItemTooltip(self, self.itemID)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(self.detail:GetText(), 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave", ns.UI.HideTooltip)
+end
