@@ -31,34 +31,37 @@ function ns.UI.RouteRow.Build(row)
     UI.AttachDetailTooltip(row)
 end
 
-local function ReagentText(reagents)
+local function MaterialText(material)
+    local text = material.quantity .. " " .. ns.ItemInfo.Name(material.itemID)
+    if material.missing == 0 then
+        return UI.Colorize(UI.Colors.ready, text)
+    end
+    return text
+end
+
+local function CraftDetail(entry)
     local parts = {}
-    for _, reagent in ipairs(reagents or {}) do
-        table.insert(parts, reagent[2] .. " " .. ns.ItemInfo.Name(reagent[1]))
+    for _, material in ipairs(ns.StepMaterials.ForEntry(entry, ns.Inventory.Count)) do
+        table.insert(parts, MaterialText(material))
     end
     return table.concat(parts, " · ")
 end
 
-local function RecipeSourceText(source)
-    if not source then
-        return nil
-    end
-    if source.noteKey then
-        return L[source.noteKey]
-    end
-    return L.RECIPE_FROM_AUCTION
-end
+local RECIPE_TAGS = {
+    auction = "RECIPE_TAG_AUCTION",
+    vendor = "RECIPE_TAG_VENDOR",
+}
 
-local function CraftDetail(entry)
+local function RecipeTag(entry)
+    local source = entry.step.recipeSource
+    local tagKey = source and RECIPE_TAGS[source.kind] or "RECIPE_TAG_TRAINER"
     if entry.known == false then
-        local source = RecipeSourceText(entry.step.recipeSource)
-        local warning = source and (L.RECIPE_UNKNOWN .. " · " .. source) or L.RECIPE_UNKNOWN
-        return UI.Colorize(UI.Colors.warning, warning)
+        return UI.Colorize(UI.Colors.warning, L[tagKey])
     end
-    if entry.known == nil and entry.step.recipeSource then
-        return UI.Colorize(UI.Colors.muted, RecipeSourceText(entry.step.recipeSource))
+    if entry.known == nil and source then
+        return UI.Colorize(UI.Colors.muted, L[tagKey])
     end
-    return ReagentText(entry.step.reagents)
+    return nil
 end
 
 local function GatherDetail(entry)
@@ -79,4 +82,5 @@ local function GatherDetail(entry)
 end
 
 ns.UI.RouteRow.CraftDetail = CraftDetail
+ns.UI.RouteRow.RecipeTag = RecipeTag
 ns.UI.RouteRow.GatherDetail = GatherDetail

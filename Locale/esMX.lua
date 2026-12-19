@@ -29,9 +29,9 @@ ns.L = {
     CRAFT = "Craftear",
     OPEN_PROFESSION = "Abrir",
     SMELT = "Fundir",
-    RECIPE_UNKNOWN = "Plano no aprendido",
-    RECIPE_FROM_AUCTION = "Plano: búscalo en la subasta",
-    RECIPE_MAGNUS = "Plano: Magnus Frostwake (Tierras de la Peste del Oeste), tras las misiones de Scholomance",
+    RECIPE_TAG_TRAINER = "Apréndelo con el instructor",
+    RECIPE_TAG_AUCTION = "Plano: búscalo en la subasta",
+    RECIPE_TAG_VENDOR = "Plano: Magnus Frostwake (tras Scholomance)",
     MINE_IN = "Mina en: %s",
     MINING_AZEROTHIUM = "Desde 275, fundir Barra de azerotio también da puntos.",
 

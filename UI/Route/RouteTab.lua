@@ -7,10 +7,23 @@ local L = ns.L
 local ROW_HEIGHT = 44
 
 local function ActionLabel(model)
-    if model.kind == "gather" then
-        return L.SMELT
+    if not ns.Crafter.IsProfessionOpen(model.skillLine) then
+        return L.OPEN_PROFESSION
     end
-    return ns.Crafter.IsProfessionOpen(model.skillLine) and L.CRAFT or L.OPEN_PROFESSION
+    return model.kind == "gather" and L.SMELT or L.CRAFT
+end
+
+local function TitleText(entry, model)
+    local step = entry.step
+    if model.kind == "gather" then
+        return UI.ItemNames(step.ores)
+    end
+    local title = ns.ItemInfo.Name(step.itemID)
+    if entry.status == "done" then
+        return title .. " · " .. L.STEP_DONE
+    end
+    local tag = UI.RouteRow.RecipeTag(entry)
+    return tag and (title .. " · " .. tag) or title
 end
 
 local function BindCost(row, entry, model)
@@ -30,10 +43,8 @@ local function BindAction(row, entry, model)
 end
 
 local function BindTitle(row, entry, model)
-    local step = entry.step
-    local title = model.kind == "gather" and UI.ItemNames(step.ores) or ns.ItemInfo.Name(step.itemID)
     local detail = model.kind == "gather" and UI.RouteRow.GatherDetail(entry) or UI.RouteRow.CraftDetail(entry)
-    row.title:SetText(entry.status == "done" and (title .. " · " .. L.STEP_DONE) or title)
+    row.title:SetText(TitleText(entry, model))
     row.detail:SetText(detail)
 end
 

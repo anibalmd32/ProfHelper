@@ -3,7 +3,7 @@ local _, ns = ...
 ns.Routes = ns.Routes or {}
 
 local PLANS_FROM_AUCTION = { kind = "auction" }
-local PLANS_FROM_MAGNUS = { kind = "vendor", npc = "Magnus Frostwake", zone = "WESTERN_PLAGUELANDS", noteKey = "RECIPE_MAGNUS" }
+local PLANS_FROM_MAGNUS = { kind = "vendor", npc = "Magnus Frostwake", zone = "WESTERN_PLAGUELANDS" }
 
 local function Step(from, to, itemID, crafts, reagents, recipeSource)
     return {

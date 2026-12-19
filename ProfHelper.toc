@@ -30,6 +30,7 @@ Domain\MaterialPlan.lua
 Domain\CostCalculator.lua
 Domain\SourceAdvisor.lua
 Domain\TrainingAdvisor.lua
+Domain\StepMaterials.lua
 
 Services\PriceBook.lua
 Services\VendorLearner.lua
