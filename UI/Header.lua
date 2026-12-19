@@ -20,7 +20,7 @@ end
 
 local function CreateCostBlock(header)
     header.costLabel = UI.Text(header, "GameFontNormalSmall", "RIGHT")
-    header.costLabel:SetPoint("TOPRIGHT", -16, -2)
+    header.costLabel:SetPoint("TOPRIGHT", -16, -30)
     header.costLabel:SetText(L.LEFT_TO_BUY)
     header.cost = UI.Text(header, "GameFontHighlightLarge", "RIGHT")
     header.cost:SetPoint("TOPRIGHT", header.costLabel, "BOTTOMRIGHT", 0, -4)

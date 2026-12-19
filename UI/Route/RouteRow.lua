@@ -47,14 +47,16 @@ local function CraftDetail(entry)
     return table.concat(parts, " · ")
 end
 
-local RECIPE_TAGS = {
-    auction = "RECIPE_TAG_AUCTION",
-    vendor = "RECIPE_TAG_VENDOR",
-}
+local function RecipeTagKey(source)
+    if not source then
+        return "RECIPE_TAG_TRAINER"
+    end
+    return source.noteKey or (source.kind == "auction" and "RECIPE_TAG_AUCTION") or "RECIPE_TAG_TRAINER"
+end
 
 local function RecipeTag(entry)
     local source = entry.step.recipeSource
-    local tagKey = source and RECIPE_TAGS[source.kind] or "RECIPE_TAG_TRAINER"
+    local tagKey = RecipeTagKey(source)
     if entry.known == false then
         return UI.Colorize(UI.Colors.warning, L[tagKey])
     end
@@ -66,9 +68,9 @@ end
 
 local function GatherDetail(entry)
     local zones = {}
-    for _, oreItemID in ipairs(entry.step.ores) do
-        local gather = ns.Items[oreItemID].gather
-        for _, zoneKey in ipairs(gather.zones) do
+    local faction = ns.Player.Faction()
+    for _, itemID in ipairs(entry.step.gathers) do
+        for _, zoneKey in ipairs(ns.PlacesBuilder.ZonesFor(entry.step, itemID, faction)) do
             zones[zoneKey] = true
         end
     end
@@ -77,7 +79,7 @@ local function GatherDetail(entry)
         table.insert(keys, zoneKey)
     end
     table.sort(keys)
-    local text = string.format(L.MINE_IN, UI.ZoneNames(keys))
+    local text = string.format(L.GATHER_IN, UI.ZoneNames(keys))
     return entry.step.noteKey and (text .. " · " .. L[entry.step.noteKey]) or text
 end
 

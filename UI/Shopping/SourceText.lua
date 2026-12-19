@@ -5,7 +5,7 @@ ns.UI.SourceText = {}
 local UI = ns.UI
 local L = ns.L
 
-local FALLBACK_PROFESSION_NAMES = { [186] = "Minería", [393] = "Desuello", [164] = "Herrería" }
+local FALLBACK_PROFESSION_NAMES = { [186] = "Minería", [393] = "Desuello", [164] = "Herrería", [356] = "Pesca" }
 
 local function ProfessionName(skillLine)
     local name = C_TradeSkillUI.GetTradeSkillDisplayName and C_TradeSkillUI.GetTradeSkillDisplayName(skillLine)
@@ -55,6 +55,9 @@ local FORMATTERS = {
     byproduct = function(source)
         return string.format(L.SOURCE_BYPRODUCT, UI.ItemNames(source.ores))
     end,
+    drop = function(source)
+        return string.format(L.SOURCE_DROP, source.mobLevels)
+    end,
     note = function(source)
         return L[source.noteKey]
     end,
@@ -65,7 +68,8 @@ local FORMATTERS = {
 
 local function Describe(source)
     local text = FORMATTERS[source.kind](source)
-    if text and source.available and source.kind ~= "auction" and source.kind ~= "vendor" then
+    local isNeutral = source.kind == "auction" or source.kind == "vendor" or source.kind == "drop"
+    if text and source.available and not isNeutral then
         return UI.Colorize(UI.Colors.ready, text)
     end
     return text

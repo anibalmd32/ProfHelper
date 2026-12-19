@@ -6,24 +6,30 @@ local UI = ns.UI
 local L = ns.L
 local ROW_HEIGHT = 34
 
-local function Coordinates(place)
-    if not (place.x and place.y) then
-        return "?"
+local function ZoneName(place)
+    if place.mapID then
+        local info = C_Map.GetMapInfo(place.mapID)
+        return info and info.name or "?"
     end
-    return string.format("%.1f, %.1f", place.x, place.y)
+    return ns.Waypoints.ZoneName(place.zone)
 end
 
 local function ZoneLabel(place)
-    if place.mapID then
-        local info = C_Map.GetMapInfo(place.mapID)
-        return (info and info.name or "?") .. " · " .. Coordinates(place)
+    if not (place.x and place.y) then
+        return ZoneName(place)
     end
-    return ns.Waypoints.ZoneName(place.zone) .. " · " .. Coordinates(place)
+    return string.format("%s · %.1f, %.1f", ZoneName(place), place.x, place.y)
 end
 
 local DESCRIBERS = {
     trainer = function(place)
         return string.format(L.PLACE_TRAINER, L["RANK_" .. place.rank]), place.name, ZoneLabel(place)
+    end,
+    book = function(place)
+        return string.format(L.PLACE_BOOK, L["RANK_" .. place.rank]), place.name, ZoneLabel(place)
+    end,
+    quest = function(place)
+        return string.format(L.PLACE_QUEST, L["RANK_" .. place.rank]), place.name, ZoneLabel(place)
     end,
     forge = function(place)
         return L.PLACE_FORGE, string.format(L.PLACE_FORGE_NEAR, place.name), ZoneLabel(place)
@@ -32,7 +38,7 @@ local DESCRIBERS = {
         return L.PLACE_VENDOR, place.name, string.format(L.PLACE_VENDOR_SELLS, ns.ItemInfo.Name(place.sells)) .. " · " .. ZoneLabel(place)
     end,
     zone = function(place)
-        return L.PLACE_FARM, ns.Waypoints.ZoneName(place.zone), UI.ItemNames(place.ores)
+        return L["PLACE_FARM_" .. place.skill] or L.PLACE_FARM, ns.Waypoints.ZoneName(place.zone), UI.ItemNames(place.items)
     end,
     hint = function()
         return L.PLACE_VENDOR, L.PLACE_VENDOR_HINT, ""
@@ -94,7 +100,7 @@ local function BindRow(row, data)
     local hasTarget = place.kind == "zone" or (place.x ~= nil and place.y ~= nil)
     row.action:SetShown(place.kind ~= "hint" and hasTarget)
     row.action:SetText(place.kind == "zone" and L.MAP or L.MARK)
-    local isNeeded = place.kind == "trainer" and neededRank ~= nil and (place.rank == neededRank or place.rank == "ALL")
+    local isNeeded = place.rank ~= nil and neededRank ~= nil and ns.TrainingAdvisor.TeachesRank(place, neededRank)
     UI.SetRowEmphasis(row, isNeeded and UI.Colors.current or nil)
 end
 

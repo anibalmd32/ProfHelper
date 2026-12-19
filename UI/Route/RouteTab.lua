@@ -15,10 +15,10 @@ end
 
 local function TitleText(entry, model)
     local step = entry.step
-    if model.kind == "gather" then
-        return UI.ItemNames(step.ores)
+    local title = UI.StepTitle(step)
+    if model.kind == "gather" or step.titleKey then
+        return entry.status == "done" and (title .. " · " .. L.STEP_DONE) or title
     end
-    local title = ns.ItemInfo.Name(step.itemID)
     if entry.status == "done" then
         return title .. " · " .. L.STEP_DONE
     end
@@ -29,7 +29,8 @@ end
 local function BindCost(row, entry, model)
     local isCraft = model.kind == "craft"
     local pending = entry.status ~= "done"
-    row.crafts:SetText(isCraft and pending and string.format(L.CRAFTS_LEFT, entry.remainingCrafts) or "")
+    local showCrafts = isCraft and pending and not entry.step.unlocksCap
+    row.crafts:SetText(showCrafts and string.format(L.CRAFTS_LEFT, entry.remainingCrafts) or "")
     row.cost:SetText(isCraft and pending and UI.Money(entry.cost, entry.costKnown) or "")
 end
 
@@ -51,7 +52,7 @@ end
 local function BindRow(row, data)
     local entry, model = data.entry, data.model
     local step = entry.step
-    local iconItemID = model.kind == "gather" and step.ores[1] or step.itemID
+    local iconItemID = UI.StepIconItem(step)
     row.itemID = iconItemID
     row.icon:SetTexture(ns.ItemInfo.Icon(iconItemID))
     row.range:SetText(step.from .. "–" .. step.to)

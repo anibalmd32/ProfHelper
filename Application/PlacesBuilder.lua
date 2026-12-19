@@ -2,25 +2,26 @@ local _, ns = ...
 
 ns.PlacesBuilder = {}
 
-local RANK_ORDER = { APPRENTICE = 1, JOURNEYMAN = 2, EXPERT = 3, ARTISAN = 4, ALL = 5 }
+local RANK_ORDER = { APPRENTICE = 1, BASIC = 2, JOURNEYMAN = 2, EXPERT = 3, ARTISAN = 4, ALL = 5 }
+local TEACHING_KINDS = { trainer = true, book = true, quest = true }
 
-local function FactionPlaces(model, kind, faction)
+local function FactionPlaces(model, kinds, faction)
     local places = {}
     for _, place in ipairs(model.places) do
-        if place.kind == kind and ns.TrainingAdvisor.MatchesFaction(place, faction) then
+        if kinds[place.kind] and ns.TrainingAdvisor.MatchesFaction(place, faction) then
             table.insert(places, place)
         end
     end
     return places
 end
 
-local function SortedTrainers(model, faction)
-    local trainers = FactionPlaces(model, "trainer", faction)
+local function SortedTeachers(model, faction)
+    local teachers = FactionPlaces(model, TEACHING_KINDS, faction)
     local neededRank = model.training and model.training.rank.key
-    local function IsNeeded(trainer)
-        return neededRank ~= nil and (trainer.rank == neededRank or trainer.rank == "ALL")
+    local function IsNeeded(place)
+        return neededRank ~= nil and ns.TrainingAdvisor.TeachesRank(place, neededRank)
     end
-    table.sort(trainers, function(left, right)
+    table.sort(teachers, function(left, right)
         if IsNeeded(left) ~= IsNeeded(right) then
             return IsNeeded(left)
         end
@@ -29,50 +30,68 @@ local function SortedTrainers(model, faction)
         end
         return left.name < right.name
     end)
-    return trainers
+    return teachers
 end
 
 local function LearnedVendors(model)
-    local vendors, seen = {}, {}
+    local vendors = {}
     for _, line in ipairs(model.lines) do
         local learned = ns.Database.Get().vendors[line.itemID]
-        if learned and learned.mapID and not seen[line.itemID] then
-            seen[line.itemID] = true
+        if learned and learned.mapID then
             table.insert(vendors, { kind = "vendor", name = learned.npc or "?", mapID = learned.mapID, x = learned.x, y = learned.y, sells = line.itemID })
         end
     end
     return vendors
 end
 
-local function CurrentOres(model)
-    local step = model.current and model.current.step
-    if not step then
-        return {}
-    end
-    if step.ores then
-        return step.ores
-    end
-    local ores = {}
-    for _, reagent in ipairs(step.reagents or {}) do
-        local smelt = ns.Items[reagent[1]] and ns.Items[reagent[1]].smelt
-        for _, smeltReagent in ipairs(smelt and smelt.reagents or {}) do
-            table.insert(ores, smeltReagent[1])
+local function GatheredFrom(itemID)
+    local definition = ns.Items[itemID] or {}
+    if definition.smelt then
+        local ores = {}
+        for _, reagent in ipairs(definition.smelt.reagents) do
+            table.insert(ores, reagent[1])
         end
+        return ores
     end
-    return ores
+    return definition.gather and { itemID } or {}
 end
 
-local function FarmZones(model)
-    local zones, seen = {}, {}
-    if not ns.Player.Profession(ns.SkillLines.MINING) then
-        return zones
+local function CurrentGathers(step)
+    if step.gathers then
+        return step.gathers
     end
-    for _, oreItemID in ipairs(CurrentOres(model)) do
-        for _, zoneKey in ipairs(ns.Items[oreItemID].gather.zones) do
-            zones[zoneKey] = zones[zoneKey] or { kind = "zone", zone = zoneKey, ores = {} }
-            if not seen[zoneKey .. oreItemID] then
-                seen[zoneKey .. oreItemID] = true
-                table.insert(zones[zoneKey].ores, oreItemID)
+    local gathers = {}
+    for _, reagent in ipairs(step.reagents or {}) do
+        for _, itemID in ipairs(GatheredFrom(reagent[1])) do
+            table.insert(gathers, itemID)
+        end
+    end
+    return gathers
+end
+
+local function ZonesFor(step, itemID, faction)
+    if step.zones then
+        return step.zones[faction] or step.zones.Both or {}
+    end
+    return ns.Items[itemID].gather.zones
+end
+
+local function AddZone(zones, zoneKey, itemID, skill)
+    zones[zoneKey] = zones[zoneKey] or { kind = "zone", zone = zoneKey, skill = skill, items = {}, seen = {} }
+    if not zones[zoneKey].seen[itemID] then
+        zones[zoneKey].seen[itemID] = true
+        table.insert(zones[zoneKey].items, itemID)
+    end
+end
+
+local function FarmZones(model, faction)
+    local step = model.current and model.current.step
+    local zones = {}
+    for _, itemID in ipairs(step and CurrentGathers(step) or {}) do
+        local skill = ns.Items[itemID].gather.skill
+        if ns.Player.Profession(skill) then
+            for _, zoneKey in ipairs(ZonesFor(step, itemID, faction)) do
+                AddZone(zones, zoneKey, itemID, skill)
             end
         end
     end
@@ -81,9 +100,22 @@ local function FarmZones(model)
         table.insert(list, zone)
     end
     table.sort(list, function(left, right)
-        return #left.ores > #right.ores
+        if #left.items ~= #right.items then
+            return #left.items > #right.items
+        end
+        return left.zone < right.zone
     end)
     return list
+end
+
+local function UsesVendorGoods(model)
+    for _, line in ipairs(model.lines) do
+        local definition = ns.Items[line.itemID]
+        if definition and definition.vendor then
+            return true
+        end
+    end
+    return false
 end
 
 local function Append(target, source)
@@ -95,13 +127,15 @@ end
 function ns.PlacesBuilder.Build(model)
     local faction = ns.Player.Faction()
     local rows = {}
-    Append(rows, SortedTrainers(model, faction))
-    Append(rows, FactionPlaces(model, "forge", faction))
+    Append(rows, SortedTeachers(model, faction))
+    Append(rows, FactionPlaces(model, { forge = true }, faction))
     local vendors = LearnedVendors(model)
     Append(rows, vendors)
-    if model.kind == "craft" and #vendors == 0 then
+    if #vendors == 0 and UsesVendorGoods(model) then
         table.insert(rows, { kind = "hint" })
     end
-    Append(rows, FarmZones(model))
+    Append(rows, FarmZones(model, faction))
     return rows
 end
+
+ns.PlacesBuilder.ZonesFor = ZonesFor

@@ -103,3 +103,17 @@ function ns.UI.SetSelected(button, isSelected)
         button:GetFontString():SetTextColor(0.8, 0.8, 0.8)
     end
 end
+
+function ns.UI.StepTitle(step)
+    if step.titleKey then
+        return ns.L[step.titleKey]
+    end
+    if step.gathers then
+        return ns.UI.ItemNames(step.gathers)
+    end
+    return ns.ItemInfo.Name(step.itemID)
+end
+
+function ns.UI.StepIconItem(step)
+    return step.iconItemID or (step.gathers and step.gathers[1]) or step.itemID
+end

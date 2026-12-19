@@ -32,8 +32,8 @@ local function HeaderItem(entry)
     local step = entry.step
     return {
         kind = "header",
-        itemID = step.itemID,
-        title = string.format(L.STEP_HEADER, step.from, step.to, ns.ItemInfo.Name(step.itemID), entry.remainingCrafts),
+        itemID = UI.StepIconItem(step),
+        title = string.format(L.STEP_HEADER, step.from, step.to, UI.StepTitle(step), entry.remainingCrafts),
         detail = string.format(L.STEP_COST, UI.Money(entry.cost, entry.costKnown)),
     }
 end

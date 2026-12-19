@@ -2,11 +2,11 @@ local _, ns = ...
 
 ns.Routes = ns.Routes or {}
 
-local function Step(from, to, ores, smeltItemID, noteKey)
+local function Step(from, to, gathers, smeltItemID, noteKey)
     return {
         from = from,
         to = to,
-        ores = ores,
+        gathers = gathers,
         itemID = smeltItemID,
         noteKey = noteKey,
     }
