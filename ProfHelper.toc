@@ -55,6 +55,7 @@ Application\PlacesBuilder.lua
 
 UI\Widgets.lua
 UI\ScrollList.lua
+UI\SkillBar.lua
 UI\Header.lua
 UI\Route\RouteRow.lua
 UI\Route\RouteTab.lua

@@ -5,19 +5,6 @@ ns.UI.Header = {}
 local UI = ns.UI
 local L = ns.L
 
-local function CreateSkillBar(header)
-    local bar = CreateFrame("StatusBar", nil, header)
-    bar:SetSize(280, 14)
-    bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
-    bar:SetStatusBarColor(0.0, 0.55, 0.15)
-    local background = bar:CreateTexture(nil, "BACKGROUND")
-    background:SetAllPoints()
-    background:SetColorTexture(0, 0, 0, 0.5)
-    bar.value = UI.Text(bar, "GameFontHighlightSmall", "CENTER")
-    bar.value:SetPoint("CENTER")
-    return bar
-end
-
 local function CreateCostBlock(header)
     header.costLabel = UI.Text(header, "GameFontNormalSmall", "RIGHT")
     header.costLabel:SetPoint("TOPRIGHT", -16, -30)
@@ -44,8 +31,8 @@ function ns.UI.Header.Create(parent)
     local header = CreateFrame("Frame", nil, parent)
     header.title = UI.Text(header, "GameFontNormalLarge")
     header.title:SetPoint("TOPLEFT", 4, -34)
-    header.skillBar = CreateSkillBar(header)
-    header.skillBar:SetPoint("TOPLEFT", header.title, "BOTTOMLEFT", 0, -8)
+    header.skillBar = UI.SkillBar.Create(header)
+    header.skillBar:SetPoint("TOPLEFT", header.title, "BOTTOMLEFT", 4, -12)
     CreateCostBlock(header)
     CreateBanner(header)
     return header
@@ -80,10 +67,7 @@ end
 
 function ns.UI.Header.Update(header, model)
     header.title:SetText(model.name)
-    local cap = math.max(model.maxSkill, 1)
-    header.skillBar:SetMinMaxValues(0, cap)
-    header.skillBar:SetValue(model.skill)
-    header.skillBar.value:SetText(string.format(L.SKILL_FORMAT, model.skill, model.maxSkill))
+    UI.SkillBar.Update(header.skillBar, model.skill, model.maxSkill)
     local isCraft = model.kind == "craft"
     header.costLabel:SetShown(isCraft)
     header.cost:SetText(isCraft and UI.Money(model.totals.missing) or "")
@@ -92,5 +76,5 @@ function ns.UI.Header.Update(header, model)
     local bannerText, place = BannerFor(model)
     header.banner:SetText(bannerText)
     header.bannerPlace = place
-    header.bannerAction:SetShown(place ~= nil)
+    header.bannerAction:SetShown(place ~= nil and place.x ~= nil)
 end
