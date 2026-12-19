@@ -12,14 +12,31 @@ local function ReadProfession(slot)
     return { name = name, icon = icon, rank = rank or 0, maxRank = maxRank or 0, skillLine = skillLine }
 end
 
-local function ScanProfessions()
-    local scanned = {}
-    local primary, secondary = GetProfessions()
-    for _, slot in ipairs({ primary, secondary }) do
-        local profession = slot and ReadProfession(slot)
+local function ReadSkillLine(skillLine)
+    local info = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and C_SkillInfo.GetSkillLineInfoByID(skillLine)
+    local rank, maxRank = info and tonumber(info.rank) or 0, info and tonumber(info.maxRank) or 0
+    if maxRank == 0 then
+        return nil
+    end
+    local definition = ns.Professions[skillLine]
+    return { name = info.name or definition.fallbackName, icon = definition.icon, rank = rank, maxRank = maxRank, skillLine = skillLine }
+end
+
+local function ScanProfessionSlots(scanned)
+    local slots = { GetProfessions() }
+    for index = 1, select("#", GetProfessions()) do
+        local profession = slots[index] and ReadProfession(slots[index])
         if profession then
             scanned[profession.skillLine] = profession
         end
+    end
+end
+
+local function ScanProfessions()
+    local scanned = {}
+    ScanProfessionSlots(scanned)
+    for skillLine in pairs(ns.Professions) do
+        scanned[skillLine] = scanned[skillLine] or ReadSkillLine(skillLine)
     end
     return scanned
 end
