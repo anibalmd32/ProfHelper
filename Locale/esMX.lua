@@ -76,6 +76,8 @@ ns.L = {
     PLACE_VENDOR_HINT = "Abre un vendedor de suministros y lo recordaré aquí con su precio.",
     MARK = "Marcar",
     MAP = "Mapa",
+    MAXIMIZE = "Pantalla completa",
+    RESTORE_SIZE = "Restaurar tamaño",
 
     WAYPOINT_SET = "Punto marcado: %s (%s).",
     WAYPOINT_TEXT_ONLY = "%s está en %s. Este mapa no admite marcadores.",

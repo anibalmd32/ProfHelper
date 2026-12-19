@@ -57,13 +57,6 @@ end
 
 local function Create()
     frame = CreateFrame("Frame", FRAME_NAME, UIParent, "PortraitFrameTemplate")
-    frame:SetSize(860, 580)
-    frame:SetPoint("CENTER")
-    frame:SetMovable(true)
-    frame:EnableMouse(true)
-    frame:RegisterForDrag("LeftButton")
-    frame:SetScript("OnDragStart", frame.StartMoving)
-    frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     frame:SetTitle("ProfHelper")
     frame:Hide()
     table.insert(UISpecialFrames, FRAME_NAME)
@@ -74,6 +67,7 @@ local function Create()
     CreateProfessionSwitch(frame)
     CreatePages(frame)
     CreateTabs(frame)
+    UI.FrameSizing.Attach(frame, Settings().layout)
     frame:SetScript("OnShow", ns.UI.MainFrame.Refresh)
 end
 
