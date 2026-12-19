@@ -5,6 +5,7 @@ ns.UI.RouteTab = {}
 local UI = ns.UI
 local L = ns.L
 local ROW_HEIGHT = 44
+local SECTION_HEIGHT = 30
 
 local function ActionLabel(model)
     if not ns.Crafter.IsProfessionOpen(model.skillLine) then
@@ -49,7 +50,17 @@ local function BindTitle(row, entry, model)
     row.detail:SetText(detail)
 end
 
-local function BindRow(row, data)
+local function BindSection(row, section)
+    UI.RouteRow.SetStepShown(row, false)
+    UI.RouteSection.SetShown(row, true)
+    row.tooltipOverride = row.showSectionTooltip
+    UI.RouteSection.Bind(row, section)
+end
+
+local function BindStep(row, data)
+    UI.RouteSection.SetShown(row, false)
+    UI.RouteRow.SetStepShown(row, true)
+    row.tooltipOverride = nil
     local entry, model = data.entry, data.model
     local step = entry.step
     local iconItemID = UI.StepIconItem(step)
@@ -63,16 +74,24 @@ local function BindRow(row, data)
     row:SetAlpha(entry.status == "done" and 0.45 or 1)
 end
 
+local function BindRow(row, data)
+    if data.kind == "section" then
+        BindSection(row, data)
+    else
+        BindStep(row, data)
+    end
+end
+
+local function RowExtent(data)
+    return data.kind == "section" and SECTION_HEIGHT or ROW_HEIGHT
+end
+
 function ns.UI.RouteTab.Create(parent)
     local tab = CreateFrame("Frame", nil, parent)
     tab:SetAllPoints()
-    tab.list = UI.CreateScrollList(tab, ROW_HEIGHT, UI.RouteRow.Build, BindRow)
+    tab.list = UI.CreateScrollList(tab, ROW_HEIGHT, UI.RouteRow.Build, BindRow, RowExtent)
     function tab:Update(model)
-        local items, currentIndex = {}, nil
-        for index, entry in ipairs(model.entries) do
-            table.insert(items, { entry = entry, model = model })
-            currentIndex = entry.status == "current" and index or currentIndex
-        end
+        local items, currentIndex = ns.RouteSections.Build(model)
         self.list:SetItems(items)
         if currentIndex and self.scrolledFor ~= model.skillLine then
             self.list.box:ScrollToElementDataIndex(currentIndex, ScrollBoxConstants.AlignCenter)

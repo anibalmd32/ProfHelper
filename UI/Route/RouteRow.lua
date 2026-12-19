@@ -29,6 +29,18 @@ function ns.UI.RouteRow.Build(row)
     row.detail:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 8, 1)
     row.detail:SetPoint("RIGHT", row.crafts, "LEFT", -8, 0)
     UI.AttachDetailTooltip(row)
+    UI.RouteSection.Build(row)
+end
+
+local STEP_WIDGETS = { "range", "icon", "cost", "crafts", "title", "detail" }
+
+function ns.UI.RouteRow.SetStepShown(row, isShown)
+    for _, key in ipairs(STEP_WIDGETS) do
+        row[key]:SetShown(isShown)
+    end
+    if not isShown then
+        row.action:Hide()
+    end
 end
 
 local function MaterialText(material)

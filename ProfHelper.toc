@@ -61,6 +61,7 @@ UI\ScrollList.lua
 UI\SkillBar.lua
 UI\RouteVariantSwitch.lua
 UI\Header.lua
+UI\Route\RouteSection.lua
 UI\Route\RouteRow.lua
 UI\Route\RouteTab.lua
 UI\Shopping\SourceText.lua

@@ -9,7 +9,7 @@ function ScrollListMixin:SetItems(items)
     self.box:SetDataProvider(CreateDataProvider(items), ScrollBoxConstants.RetainScrollPosition)
 end
 
-function ns.UI.CreateScrollList(parent, rowHeight, buildRow, bindRow)
+function ns.UI.CreateScrollList(parent, rowHeight, buildRow, bindRow, extentFor)
     local box = CreateFrame("Frame", nil, parent, "WowScrollBoxList")
     local bar = CreateFrame("EventFrame", nil, parent, "MinimalScrollBar")
     box:SetPoint("TOPLEFT", 4, -4)
@@ -18,7 +18,13 @@ function ns.UI.CreateScrollList(parent, rowHeight, buildRow, bindRow)
     bar:SetPoint("BOTTOMLEFT", box, "BOTTOMRIGHT", 4, 0)
 
     local view = CreateScrollBoxListLinearView(0, 0, 0, 0, ROW_SPACING)
-    view:SetElementExtent(rowHeight)
+    if extentFor then
+        view:SetElementExtentCalculator(function(_, data)
+            return extentFor(data) or rowHeight
+        end)
+    else
+        view:SetElementExtent(rowHeight)
+    end
     view:SetElementInitializer("Frame", function(row, data)
         if not row.isBuilt then
             buildRow(row)

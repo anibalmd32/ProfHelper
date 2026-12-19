@@ -75,6 +75,9 @@ end
 function ns.UI.AttachDetailTooltip(row)
     row:EnableMouse(true)
     row:SetScript("OnEnter", function(self)
+        if self.tooltipOverride then
+            return self.tooltipOverride(self)
+        end
         ns.UI.ItemTooltip(self, self.itemID)
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine(self.detail:GetText(), 1, 1, 1, true)
