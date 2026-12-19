@@ -14,7 +14,12 @@ function ns.Crafter.IsProfessionOpen(skillLine)
     return OpenProfessionID() == skillLine
 end
 
-function ns.Crafter.OpenProfession(skillLine)
+function ns.Crafter.ShowRecipe(skillLine, itemID)
+    local recipe = ns.RecipeBook.ForItem(itemID)
+    if recipe and C_TradeSkillUI.OpenRecipe then
+        C_TradeSkillUI.OpenRecipe(recipe.recipeID)
+        return
+    end
     C_TradeSkillUI.OpenTradeSkill(skillLine)
 end
 
@@ -39,7 +44,7 @@ end
 
 function ns.Crafter.Craft(skillLine, itemID, quantity)
     if not ns.Crafter.IsProfessionOpen(skillLine) then
-        ns.Crafter.OpenProfession(skillLine)
+        ns.Crafter.ShowRecipe(skillLine, itemID)
         return
     end
     local recipe = ns.RecipeBook.ForItem(itemID)
@@ -47,6 +52,7 @@ function ns.Crafter.Craft(skillLine, itemID, quantity)
         ns.Print(ns.L.RECIPE_NOT_FOUND)
         return
     end
+    ns.Crafter.ShowRecipe(skillLine, itemID)
     local requirement = ns.Crafter.UnmetRequirement(itemID)
     if requirement then
         ns.Print(string.format(ns.L.REQUIREMENT_MISSING, requirement))
