@@ -15,6 +15,7 @@ local DEFAULTS = {
         selectedTab = 1,
         auctionView = "total",
         auctionPanelOpen = true,
+        routeVariants = {},
         layout = { width = 860, height = 580 },
     },
 }

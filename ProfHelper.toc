@@ -50,12 +50,14 @@ Services\RecipeBook.lua
 Services\Crafter.lua
 Services\Waypoints.lua
 
+Application\RouteSelector.lua
 Application\Planner.lua
 Application\PlacesBuilder.lua
 
 UI\Widgets.lua
 UI\ScrollList.lua
 UI\SkillBar.lua
+UI\RouteVariantSwitch.lua
 UI\Header.lua
 UI\Route\RouteRow.lua
 UI\Route\RouteTab.lua

@@ -33,6 +33,8 @@ function ns.UI.Header.Create(parent)
     header.title:SetPoint("TOPLEFT", 4, -34)
     header.skillBar = UI.SkillBar.Create(header)
     header.skillBar:SetPoint("TOPLEFT", header.title, "BOTTOMLEFT", 4, -12)
+    header.routeSwitch = UI.RouteVariantSwitch.Create(header)
+    header.routeSwitch:SetPoint("TOPLEFT", header.skillBar, "BOTTOMLEFT", -4, -10)
     CreateCostBlock(header)
     CreateBanner(header)
     return header
@@ -68,6 +70,7 @@ end
 function ns.UI.Header.Update(header, model)
     header.title:SetText(model.name)
     UI.SkillBar.Update(header.skillBar, model.skill, model.maxSkill)
+    UI.RouteVariantSwitch.Update(header.routeSwitch, model.skillLine)
     local isCraft = model.kind == "craft"
     header.costLabel:SetShown(isCraft)
     header.cost:SetText(isCraft and UI.Money(model.totals.missing) or "")

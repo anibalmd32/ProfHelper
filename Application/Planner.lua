@@ -67,7 +67,7 @@ end
 
 function ns.Planner.Build(skillLine)
     local model = Header(skillLine)
-    local route = ns.Routes[skillLine]
+    local route = ns.RouteSelector.Selected(skillLine)
     local ranks = ns.Player.SkillRanks()
     model.routeSource = route.source
     model.entries = ns.RouteProgress.Evaluate(EffectiveSteps(route.steps), model.skill, model.maxSkill)

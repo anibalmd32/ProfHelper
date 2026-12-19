@@ -5,7 +5,13 @@ ns.UI.SourceText = {}
 local UI = ns.UI
 local L = ns.L
 
-local FALLBACK_PROFESSION_NAMES = { [186] = "Minería", [393] = "Desuello", [164] = "Herrería", [356] = "Pesca" }
+local FALLBACK_PROFESSION_NAMES = {
+    [164] = "Herrería",
+    [182] = "Herboristería",
+    [186] = "Minería",
+    [356] = "Pesca",
+    [393] = "Desuello",
+}
 
 local function ProfessionName(skillLine)
     local name = C_TradeSkillUI.GetTradeSkillDisplayName and C_TradeSkillUI.GetTradeSkillDisplayName(skillLine)
@@ -29,6 +35,9 @@ local function GatherText(source)
     end
     if not source.available then
         return string.format(L.SOURCE_GATHER_LOW, source.minSkill, ProfessionName(source.skill))
+    end
+    if not source.zones then
+        return string.format(L.SOURCE_GATHER_READY_ANYWHERE, ProfessionName(source.skill))
     end
     return string.format(L.SOURCE_GATHER_READY, UI.ZoneNames(source.zones))
 end
