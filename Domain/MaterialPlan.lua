@@ -11,7 +11,9 @@ local function AccumulateStep(entry, needs, produced)
     if crafts == 0 or not entry.step.reagents then
         return
     end
-    Add(produced, entry.step.itemID, crafts)
+    if entry.step.itemID then
+        Add(produced, entry.step.itemID, crafts)
+    end
     for _, reagent in ipairs(entry.step.reagents) do
         Add(needs, reagent[1], reagent[2] * crafts)
     end

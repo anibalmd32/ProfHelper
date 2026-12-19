@@ -42,7 +42,8 @@ local function DecorateLines(lines, ranks)
 end
 
 local function BuildTraining(skillLine, profession)
-    local advice = profession and ns.TrainingAdvisor.Advise(ns.TrainingRanks, profession.rank, profession.maxRank)
+    local ranks = ns.Professions[skillLine].ranks or ns.TrainingRanks
+    local advice = profession and ns.TrainingAdvisor.Advise(ranks, profession.rank, profession.maxRank)
     if advice then
         advice.trainers = ns.TrainingAdvisor.Trainers(ns.Places[skillLine], advice.rank.key, ns.Player.Faction())
     end
@@ -69,7 +70,7 @@ function ns.Planner.Build(skillLine)
     local route = ns.Routes[skillLine]
     local ranks = ns.Player.SkillRanks()
     model.routeSource = route.source
-    model.entries = ns.RouteProgress.Evaluate(EffectiveSteps(route.steps), model.skill)
+    model.entries = ns.RouteProgress.Evaluate(EffectiveSteps(route.steps), model.skill, model.maxSkill)
     model.current = ns.RouteProgress.Current(model.entries)
     DecorateEntries(model.entries)
     model.lines = ns.MaterialPlan.Build(model.entries, ns.Items, ns.Inventory.Count)

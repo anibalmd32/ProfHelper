@@ -29,14 +29,20 @@ local function MatchesFaction(place, faction)
     return place.faction == "Both" or place.faction == faction
 end
 
+local BASIC_RANKS = { APPRENTICE = true, JOURNEYMAN = true }
+local TEACHING_KINDS = { trainer = true, book = true, quest = true }
+
 local function TeachesRank(place, rankKey)
-    return place.rank == "ALL" or place.rank == rankKey
+    if place.rank == "ALL" or place.rank == rankKey then
+        return true
+    end
+    return place.rank == "BASIC" and BASIC_RANKS[rankKey] == true
 end
 
 function ns.TrainingAdvisor.Trainers(places, rankKey, faction)
     local trainers = {}
     for _, place in ipairs(places or {}) do
-        if place.kind == "trainer" and MatchesFaction(place, faction) and TeachesRank(place, rankKey) then
+        if TEACHING_KINDS[place.kind] and MatchesFaction(place, faction) and TeachesRank(place, rankKey) then
             table.insert(trainers, place)
         end
     end
@@ -44,3 +50,4 @@ function ns.TrainingAdvisor.Trainers(places, rankKey, faction)
 end
 
 ns.TrainingAdvisor.MatchesFaction = MatchesFaction
+ns.TrainingAdvisor.TeachesRank = TeachesRank

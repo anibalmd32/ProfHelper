@@ -47,6 +47,9 @@ local function OptionalSources(definition, catalog, ranks)
     if definition.byproductOf then
         table.insert(sources, { kind = "byproduct", ores = definition.byproductOf, available = ranks[MINING] ~= nil })
     end
+    if definition.drop then
+        table.insert(sources, { kind = "drop", mobLevels = definition.drop.mobLevels, available = true })
+    end
     if definition.noteKey then
         table.insert(sources, { kind = "note", noteKey = definition.noteKey, available = true })
     end
