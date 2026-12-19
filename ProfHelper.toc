@@ -15,10 +15,19 @@ Data\Zones.lua
 Data\Items\Catalog.lua
 Data\Items\Mining.lua
 Data\Items\Crafting.lua
+Data\Items\Fishing.lua
+Data\Items\Cooking.lua
+Data\Items\FirstAid.lua
 Data\Routes\Blacksmithing.lua
 Data\Routes\Mining.lua
+Data\Routes\Cooking.lua
+Data\Routes\FirstAid.lua
+Data\Routes\Fishing.lua
 Data\Places\Blacksmithing.lua
 Data\Places\Mining.lua
+Data\Places\Cooking.lua
+Data\Places\FirstAid.lua
+Data\Places\Fishing.lua
 
 Core\Database.lua
 Core\Player.lua
