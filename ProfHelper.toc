@@ -56,6 +56,7 @@ UI\Places\PlaceColumns.lua
 UI\Places\PlacesTab.lua
 UI\Auction\AuctionRow.lua
 UI\Auction\AuctionViews.lua
+UI\Auction\AuctionPanelToggle.lua
 UI\Auction\AuctionPanel.lua
 UI\FrameSizing.lua
 UI\MainFrame.lua

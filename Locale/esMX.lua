@@ -92,6 +92,7 @@ ns.L = {
 
     AUCTION_PANEL_TITLE = "ProfHelper · %s",
     AUCTION_TOTAL = "Total a comprar",
+    AUCTION_PANEL_SHOW = "Mostrar ProfHelper",
     AUCTION_VIEW_TOTAL = "Total",
     AUCTION_VIEW_STEPS = "Por nivel",
     STEP_HEADER = "%d–%d · %s ×%d",

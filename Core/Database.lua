@@ -14,6 +14,7 @@ local DEFAULTS = {
         selectedSkillLine = 164,
         selectedTab = 1,
         auctionView = "total",
+        auctionPanelOpen = true,
         layout = { width = 860, height = 580 },
     },
 }

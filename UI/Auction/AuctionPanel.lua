@@ -65,9 +65,6 @@ local function Create()
     panel:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, 0)
     panel:SetPoint("BOTTOMLEFT", AuctionHouseFrame, "BOTTOMRIGHT", 4, 0)
     panel:SetWidth(310)
-    if panel.CloseButton then
-        panel.CloseButton:Hide()
-    end
     CreateViewSwitch(panel)
     CreateFooter(panel)
     local listArea = CreateFrame("Frame", nil, panel, "InsetFrameTemplate")
@@ -76,6 +73,7 @@ local function Create()
     panel.list = UI.CreateScrollList(listArea, ROW_HEIGHT, UI.AuctionRow.Build, UI.AuctionRow.Bind)
     panel.empty = UI.Text(listArea, "GameFontNormal", "CENTER")
     panel.empty:SetPoint("CENTER")
+    UI.AuctionPanelToggle.Attach(panel)
 end
 
 local function SelectedView()
@@ -126,10 +124,7 @@ ns.Listen("AUCTION_STATE_CHANGED", function(isOpen)
     if isOpen and not panel and AuctionHouseFrame then
         Create()
     end
-    if panel then
-        panel:SetShown(isOpen)
-        ns.UI.AuctionPanel.Refresh()
-    end
+    UI.AuctionPanelToggle.Sync(isOpen)
 end)
 
 ns.Listen("PRICE_SCAN_PROGRESS", function(done, total)
