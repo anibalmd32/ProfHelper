@@ -15,6 +15,7 @@ CANVAS = 512
 CENTER = CANVAS / 2
 ICON_SIZE = 64
 MINIMAP_SIZE = 18
+LOGO_SIZE = 400
 DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "Media" / "ProfHelper.tga"
 OUTLINE: Color = (24, 20, 18, 255)
 WOOD: Color = (150, 98, 52, 255)
@@ -127,10 +128,17 @@ def save_previews(artwork: Image.Image, icon: Image.Image, preview_dir: Path) ->
     minimap.resize((MINIMAP_SIZE * 8, MINIMAP_SIZE * 8), Image.Resampling.NEAREST).save(preview_dir / "preview_18px.png")
 
 
+def save_logo(artwork: Image.Image, logo_path: Path) -> None:
+    logo_path.parent.mkdir(parents=True, exist_ok=True)
+    artwork.resize((LOGO_SIZE, LOGO_SIZE), Image.Resampling.LANCZOS).save(logo_path)
+    print(f"Logo written to {logo_path}")
+
+
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Draw the ProfHelper addon icon as a 64x64 TGA.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="TGA file to write.")
     parser.add_argument("--preview", type=Path, help="Folder for PNG previews.")
+    parser.add_argument("--logo", type=Path, help="PNG file for the 400x400 CurseForge logo.")
     return parser.parse_args()
 
 
@@ -142,6 +150,8 @@ def main() -> None:
     icon.save(arguments.output)
     if arguments.preview is not None:
         save_previews(artwork, icon, arguments.preview)
+    if arguments.logo is not None:
+        save_logo(artwork, arguments.logo)
     print(f"Icon written to {arguments.output}")
 
 
