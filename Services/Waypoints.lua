@@ -47,7 +47,30 @@ function ns.Waypoints.SetOnMap(mapID, x, y, title)
     ns.Print(string.format(ns.L.WAYPOINT_TEXT_ONLY, title, coordinates))
 end
 
+local function HasCoordinates(place)
+    return place.x ~= nil and place.y ~= nil
+end
+
+local function PlaceMapID(place)
+    return place.mapID or ns.Waypoints.MapID(place.zone)
+end
+
+function ns.Waypoints.CanLocate(place)
+    return place ~= nil and (HasCoordinates(place) or PlaceMapID(place) ~= nil)
+end
+
+function ns.Waypoints.ActionLabel(place)
+    return HasCoordinates(place) and ns.L.MARK or ns.L.MAP
+end
+
 function ns.Waypoints.Set(place)
-    local title = place.name .. " · " .. ns.Waypoints.ZoneName(place.zone)
-    ns.Waypoints.SetOnMap(ns.Waypoints.MapID(place.zone), place.x, place.y, title)
+    local mapID = PlaceMapID(place)
+    if not HasCoordinates(place) then
+        if mapID then
+            OpenWorldMap(mapID)
+        end
+        return
+    end
+    local zoneName = place.mapID and (C_Map.GetMapInfo(place.mapID) or {}).name or ns.Waypoints.ZoneName(place.zone)
+    ns.Waypoints.SetOnMap(mapID, place.x, place.y, place.name .. " · " .. (zoneName or "?"))
 end

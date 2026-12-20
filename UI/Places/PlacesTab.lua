@@ -46,17 +46,6 @@ local DESCRIBERS = {
 }
 
 local function OnAction(place)
-    if place.kind == "zone" then
-        local mapID = ns.Waypoints.MapID(place.zone)
-        if mapID then
-            OpenWorldMap(mapID)
-        end
-        return
-    end
-    if place.mapID then
-        ns.Waypoints.SetOnMap(place.mapID, place.x, place.y, place.name)
-        return
-    end
     ns.Waypoints.Set(place)
 end
 
@@ -97,9 +86,8 @@ local function BindRow(row, data)
     row.title:SetText(data.title)
     row.where:SetText(data.where)
     UI.PlaceColumns.Apply(row)
-    local hasTarget = place.kind == "zone" or (place.x ~= nil and place.y ~= nil)
-    row.action:SetShown(place.kind ~= "hint" and hasTarget)
-    row.action:SetText(place.kind == "zone" and L.MAP or L.MARK)
+    row.action:SetShown(place.kind ~= "hint" and ns.Waypoints.CanLocate(place))
+    row.action:SetText(ns.Waypoints.ActionLabel(place))
     local isNeeded = place.rank ~= nil and neededRank ~= nil and ns.TrainingAdvisor.TeachesRank(place, neededRank)
     UI.SetRowEmphasis(row, isNeeded and UI.Colors.current or nil)
 end

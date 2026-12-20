@@ -79,5 +79,8 @@ function ns.UI.Header.Update(header, model)
     local bannerText, place = BannerFor(model)
     header.banner:SetText(bannerText)
     header.bannerPlace = place
-    header.bannerAction:SetShown(place ~= nil and place.x ~= nil)
+    header.bannerAction:SetShown(ns.Waypoints.CanLocate(place))
+    if place then
+        header.bannerAction:SetText(ns.Waypoints.ActionLabel(place))
+    end
 end

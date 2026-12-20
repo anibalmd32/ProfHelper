@@ -61,7 +61,10 @@ function ns.UI.RouteSection.Bind(row, section)
     row.sectionTitle:SetText(string.format(L.SECTION_TITLE, L["RANK_" .. section.rank.key], section.from, section.to))
     row.sectionNext:SetText(RankText(section))
     local teacher = section.teachers[1]
-    row.sectionMark:SetShown(not section.learned and teacher ~= nil and teacher.x ~= nil)
+    row.sectionMark:SetShown(not section.learned and ns.Waypoints.CanLocate(teacher))
+    if teacher then
+        row.sectionMark:SetText(ns.Waypoints.ActionLabel(teacher))
+    end
     local currentColor = section.learned and UI.Colors.current or UI.Colors.warning
     UI.SetRowEmphasis(row, section.isCurrent and currentColor or UI.Colors.done)
     row:SetAlpha(1)
