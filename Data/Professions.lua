@@ -2,6 +2,8 @@ local _, ns = ...
 
 ns.SkillLines = {
     FIRST_AID = 129,
+    ALCHEMY = 171,
+    HERBALISM = 182,
     BLACKSMITHING = 164,
     COOKING = 185,
     MINING = 186,
@@ -34,6 +36,16 @@ ns.Professions = {
         icon = "Interface\\Icons\\Trade_Mining",
         fallbackName = "Minería",
     },
+    [171] = {
+        kind = "craft",
+        icon = "Interface\\Icons\\Trade_Alchemy",
+        fallbackName = "Alquimia",
+    },
+    [182] = {
+        kind = "gather",
+        icon = "Interface\\Icons\\Trade_Herbalism",
+        fallbackName = "Herboristería",
+    },
     [185] = {
         kind = "craft",
         icon = "Interface\\Icons\\INV_Misc_Food_15",
@@ -54,4 +66,4 @@ ns.Professions = {
     },
 }
 
-ns.ProfessionOrder = { 164, 186, 185, 129, 356 }
+ns.ProfessionOrder = { 164, 186, 171, 182, 185, 129, 356 }

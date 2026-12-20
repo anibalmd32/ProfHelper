@@ -44,6 +44,7 @@ ns.Zones = {
     FELWOOD = { mapID = 1448, en = "Felwood" },
     MOONGLADE = { mapID = 1450, en = "Moonglade" },
     DARNASSUS = { mapID = 1457, en = "Darnassus" },
+    SWAMP_OF_SORROWS = { mapID = 1435, en = "Swamp of Sorrows" },
     ZEPHRAS_ISLE = { en = "Zephras Isle" },
     MOUNT_HYJAL = { en = "Mount Hyjal" },
     RIVERGLADES = { en = "Riverglades" },
