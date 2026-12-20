@@ -32,7 +32,7 @@ ns.Places[185] = {
     Trainer("Nyalah Brightfire", "Both", "ZEPHRAS_ISLE", 60.6, 72.7),
     Trainer("Zerril Softbreeze", "Both", "ZEPHRAS_ISLE", 43.8, 43.9),
 
-    { kind = "book", name = "Shandrina", rank = "EXPERT", faction = "Alliance", zone = "ASHENVALE" },
-    { kind = "book", name = "Wulan", rank = "EXPERT", faction = "Horde", zone = "DESOLACE" },
-    { kind = "quest", name = "Dirge Quikcleave", rank = "ARTISAN", faction = "Both", zone = "TANARIS" },
+    { kind = "book", name = "Shandrina", rank = "EXPERT", faction = "Alliance", zone = "ASHENVALE", x = 49.6, y = 67.0 },
+    { kind = "book", name = "Wulan", rank = "EXPERT", faction = "Horde", zone = "DESOLACE", x = 26.2, y = 69.8 },
+    { kind = "quest", name = "Dirge Quikcleave", rank = "ARTISAN", faction = "Both", zone = "TANARIS", x = 52.6, y = 28.1 },
 }
