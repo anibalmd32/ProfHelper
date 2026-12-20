@@ -86,6 +86,7 @@ UI\Auction\AuctionPanelFooter.lua
 UI\Auction\AuctionPanelToggle.lua
 UI\Auction\AuctionPanel.lua
 UI\FrameSizing.lua
+UI\ProfessionSwitch.lua
 UI\MainFrame.lua
 UI\MinimapButton.lua
 UI\RefreshController.lua

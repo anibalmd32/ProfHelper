@@ -31,19 +31,8 @@ local function CreateTabs(owner)
 end
 
 local function CreateProfessionSwitch(owner)
-    owner.switches = {}
-    local previous
-    for _, skillLine in ipairs(ns.ProfessionOrder) do
-        local button = UI.Button(owner, ns.Professions[skillLine].fallbackName, 110, function()
-            Settings().selectedSkillLine = skillLine
-            ns.UI.MainFrame.Refresh()
-        end)
-        button:SetWidth(math.max(80, button:GetFontString():GetStringWidth() + 20))
-        button:SetPoint("TOPLEFT", previous or owner.header, previous and "TOPRIGHT" or "TOPLEFT", previous and 4 or 0, 0)
-        UI.AddSelectionMarker(button)
-        owner.switches[skillLine] = button
-        previous = button
-    end
+    owner.switch = UI.ProfessionSwitch.Create(owner)
+    owner.switch:SetPoint("TOPLEFT", owner.header, "TOPLEFT", 0, 0)
 end
 
 local function CreatePages(owner)
@@ -88,12 +77,11 @@ function ns.UI.MainFrame.Refresh()
     if not (frame and frame:IsShown()) then
         return
     end
+    ns.ProfessionGroups.EnsureSelectionVisible()
     local skillLine = Settings().selectedSkillLine
     local model = ns.Planner.Build(skillLine)
     frame:SetPortraitToAsset(model.icon)
-    for switchSkillLine, button in pairs(frame.switches) do
-        UI.SetSelected(button, switchSkillLine == skillLine)
-    end
+    UI.ProfessionSwitch.Update(frame.switch, skillLine)
     UI.Header.Update(frame.header, model)
     local selected = Settings().selectedTab
     PanelTemplates_SetTab(frame, selected)

@@ -4,6 +4,8 @@ ns.L = {
     TAB_ROUTE = "Ruta",
     TAB_SHOPPING = "Compras",
     TAB_PLACES = "Lugares",
+    OTHER_PROFESSIONS = "Otras profesiones »",
+    MY_PROFESSIONS = "« Mis profesiones",
 
     SKILL_FORMAT = "%d / %d",
     NOT_LEARNED = "No tienes esta profesión. La ruta empieza en 1.",

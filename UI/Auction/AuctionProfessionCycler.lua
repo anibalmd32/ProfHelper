@@ -7,13 +7,25 @@ local PREVIOUS = "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-"
 local NEXT = "Interface\\Buttons\\UI-SpellbookIcon-NextPage-"
 
 local function CraftSkillLines()
-    local skillLines = {}
+    local owned, all = {}, {}
     for _, skillLine in ipairs(ns.ProfessionOrder) do
         if ns.Professions[skillLine].kind == "craft" then
-            table.insert(skillLines, skillLine)
+            table.insert(all, skillLine)
+            if ns.Player.Profession(skillLine) then
+                table.insert(owned, skillLine)
+            end
         end
     end
-    return skillLines
+    return #owned > 0 and owned or all
+end
+
+local function Contains(list, value)
+    for _, item in ipairs(list) do
+        if item == value then
+            return true
+        end
+    end
+    return false
 end
 
 local function IndexOf(list, value)
@@ -27,11 +39,14 @@ end
 
 function ns.UI.AuctionProfessionCycler.Selected()
     local ui = ns.Database.Get().ui
-    if ui.auctionSkillLine then
+    local skillLines = CraftSkillLines()
+    if Contains(skillLines, ui.auctionSkillLine) then
         return ui.auctionSkillLine
     end
-    local isCraft = ns.Professions[ui.selectedSkillLine].kind == "craft"
-    return isCraft and ui.selectedSkillLine or ns.SkillLines.BLACKSMITHING
+    if Contains(skillLines, ui.selectedSkillLine) then
+        return ui.selectedSkillLine
+    end
+    return skillLines[1]
 end
 
 local function Cycle(delta, onChange)
