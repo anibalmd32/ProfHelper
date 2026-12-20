@@ -13,17 +13,14 @@ end
 
 local function Section(model, ranks, index)
     local rank = ranks[index]
-    local nextRank = ranks[index + 1]
     local from = index == 1 and 1 or ranks[index - 1].cap
-    local teachers = nextRank and ns.TrainingAdvisor.Trainers(model.places, nextRank.key, ns.Player.Faction()) or {}
     return {
         kind = "section",
         rank = rank,
         from = from,
         to = rank.cap,
-        nextRank = nextRank,
-        teachers = teachers,
-        nextLearned = nextRank ~= nil and model.maxSkill >= nextRank.cap,
+        teachers = ns.TrainingAdvisor.Trainers(model.places, rank.key, ns.Player.Faction()),
+        learned = model.hasProfession and model.maxSkill >= rank.cap,
         isCurrent = model.skill >= from and model.skill < rank.cap,
     }
 end

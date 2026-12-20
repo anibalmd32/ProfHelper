@@ -10,27 +10,26 @@ local function TeacherLabel(place)
     return place.name .. " · " .. ns.Waypoints.ZoneName(place.zone)
 end
 
-local function NextRankText(section)
-    if not section.nextRank then
-        return UI.Colorize(UI.Colors.muted, L.SECTION_MAX_RANK)
-    end
-    local rankName = L["RANK_" .. section.nextRank.key]
-    if section.nextLearned then
-        return UI.Colorize(UI.Colors.ready, string.format(L.SECTION_NEXT_LEARNED, rankName))
+local function RankText(section)
+    local rankName = L["RANK_" .. section.rank.key]
+    if section.learned then
+        return UI.Colorize(UI.Colors.ready, string.format(L.SECTION_LEARNED, rankName))
     end
     local teacher = section.teachers[1]
     if not teacher then
-        return string.format(L.SECTION_NEXT_UNKNOWN, rankName)
+        return string.format(L.SECTION_LEARN_UNKNOWN, rankName)
     end
-    return string.format(L.SECTION_NEXT, rankName, TeacherLabel(teacher))
+    local text = string.format(L.SECTION_LEARN_WITH, rankName, TeacherLabel(teacher))
+    return section.isCurrent and UI.Colorize(UI.Colors.warning, text) or text
 end
 
 local function ShowTooltip(row)
     local section = row.section
+    local rankName = L["RANK_" .. section.rank.key]
     GameTooltip:SetOwner(row, "ANCHOR_CURSOR")
-    GameTooltip:AddLine(string.format(L.SECTION_TITLE, L["RANK_" .. section.rank.key], section.from, section.to))
-    if section.nextRank and not section.nextLearned then
-        GameTooltip:AddLine(string.format(L.SECTION_TEACHERS, L["RANK_" .. section.nextRank.key]), 1, 1, 1)
+    GameTooltip:AddLine(string.format(L.SECTION_TITLE, rankName, section.from, section.to))
+    if not section.learned then
+        GameTooltip:AddLine(string.format(L.SECTION_TEACHERS, rankName), 1, 1, 1)
         for index = 1, math.min(#section.teachers, MAX_TOOLTIP_TEACHERS) do
             GameTooltip:AddLine(TeacherLabel(section.teachers[index]), 0.8, 0.8, 0.8)
         end
@@ -60,10 +59,10 @@ end
 function ns.UI.RouteSection.Bind(row, section)
     row.section = section
     row.sectionTitle:SetText(string.format(L.SECTION_TITLE, L["RANK_" .. section.rank.key], section.from, section.to))
-    row.sectionNext:SetText(NextRankText(section))
+    row.sectionNext:SetText(RankText(section))
     local teacher = section.teachers[1]
-    local canMark = section.nextRank ~= nil and not section.nextLearned and teacher ~= nil and teacher.x ~= nil
-    row.sectionMark:SetShown(canMark)
-    UI.SetRowEmphasis(row, section.isCurrent and UI.Colors.current or UI.Colors.done)
+    row.sectionMark:SetShown(not section.learned and teacher ~= nil and teacher.x ~= nil)
+    local currentColor = section.learned and UI.Colors.current or UI.Colors.warning
+    UI.SetRowEmphasis(row, section.isCurrent and currentColor or UI.Colors.done)
     row:SetAlpha(1)
 end
