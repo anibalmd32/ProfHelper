@@ -58,6 +58,7 @@ Services\RecipeBook.lua
 Services\Crafter.lua
 Services\Waypoints.lua
 
+Application\ProfessionGroups.lua
 Application\RouteSelector.lua
 Application\Planner.lua
 Application\TeacherOrder.lua
