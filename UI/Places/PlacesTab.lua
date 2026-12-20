@@ -25,8 +25,10 @@ local DESCRIBERS = {
     trainer = function(place)
         return string.format(L.PLACE_TRAINER, L["RANK_" .. place.rank]), place.name, ZoneLabel(place)
     end,
-    book = function(place)
-        return string.format(L.PLACE_BOOK, L["RANK_" .. place.rank]), place.name, ZoneLabel(place)
+    book = function(place, skillLine)
+        local bookID = ns.RankBookFor(skillLine)
+        local where = bookID and (ZoneLabel(place) .. " · " .. ns.ItemInfo.Name(bookID)) or ZoneLabel(place)
+        return string.format(L.PLACE_BOOK, L["RANK_" .. place.rank]), place.name, where
     end,
     quest = function(place)
         return string.format(L.PLACE_QUEST, L["RANK_" .. place.rank]), place.name, ZoneLabel(place)
@@ -96,7 +98,7 @@ local function BuildItems(model)
     local neededRank = model.training and model.training.rank.key
     local items = {}
     for _, place in ipairs(ns.PlacesBuilder.Build(model)) do
-        local kindText, title, where = DESCRIBERS[place.kind](place)
+        local kindText, title, where = DESCRIBERS[place.kind](place, model.skillLine)
         table.insert(items, { place = place, neededRank = neededRank, kindText = kindText, title = title, where = where })
     end
     return items

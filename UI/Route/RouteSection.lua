@@ -6,10 +6,6 @@ local UI = ns.UI
 local L = ns.L
 local MAX_TOOLTIP_TEACHERS = 6
 
-local function TeacherLabel(place)
-    return place.name .. " · " .. ns.Waypoints.ZoneName(place.zone)
-end
-
 local function RankText(section)
     local rankName = L["RANK_" .. section.rank.key]
     if section.learned then
@@ -19,7 +15,7 @@ local function RankText(section)
     if not teacher then
         return string.format(L.SECTION_LEARN_UNKNOWN, rankName)
     end
-    local text = string.format(L.SECTION_LEARN_WITH, rankName, TeacherLabel(teacher))
+    local text = UI.TeacherText.Phrase(teacher, section.rank.key, section.skillLine)
     return section.isCurrent and UI.Colorize(UI.Colors.warning, text) or text
 end
 
@@ -31,7 +27,7 @@ local function ShowTooltip(row)
     if not section.learned then
         GameTooltip:AddLine(string.format(L.SECTION_TEACHERS, rankName), 1, 1, 1)
         for index = 1, math.min(#section.teachers, MAX_TOOLTIP_TEACHERS) do
-            GameTooltip:AddLine(TeacherLabel(section.teachers[index]), 0.8, 0.8, 0.8)
+            GameTooltip:AddLine(UI.TeacherText.ListEntry(section.teachers[index]), 0.8, 0.8, 0.8)
         end
     end
     GameTooltip:Show()

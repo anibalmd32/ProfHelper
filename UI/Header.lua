@@ -40,7 +40,7 @@ function ns.UI.Header.Create(parent)
     return header
 end
 
-local function TrainingText(training, maxSkill)
+local function TrainingText(training, maxSkill, skillLine)
     local rankName = L["RANK_" .. training.rank.key]
     if not training.canLearnNow then
         return string.format(L.TRAINING_LOCKED, rankName, training.rank.learnAt)
@@ -48,7 +48,7 @@ local function TrainingText(training, maxSkill)
     local text = string.format(L.TRAINING_NEEDED, rankName, maxSkill)
     local trainer = training.trainers[1]
     if trainer then
-        text = text .. " " .. string.format(L.TRAINING_AT, trainer.name, ns.Waypoints.ZoneName(trainer.zone))
+        text = text .. " " .. UI.TeacherText.Phrase(trainer, training.rank.key, skillLine)
     end
     return text
 end
@@ -59,7 +59,7 @@ local function BannerFor(model)
     end
     if model.training then
         local color = model.training.blocked and UI.Colors.warning or UI.Colors.current
-        return UI.Colorize(color, TrainingText(model.training, model.maxSkill)), model.training.trainers[1]
+        return UI.Colorize(color, TrainingText(model.training, model.maxSkill, model.skillLine)), model.training.trainers[1]
     end
     if model.totals.unknownPrices > 0 then
         return UI.Colorize(UI.Colors.muted, string.format(L.PRICES_MISSING, model.totals.unknownPrices)), nil

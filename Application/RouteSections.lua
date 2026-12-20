@@ -16,6 +16,7 @@ local function Section(model, ranks, index)
     local from = index == 1 and 1 or ranks[index - 1].cap
     return {
         kind = "section",
+        skillLine = model.skillLine,
         rank = rank,
         from = from,
         to = rank.cap,
