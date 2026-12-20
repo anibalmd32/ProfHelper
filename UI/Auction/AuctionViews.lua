@@ -17,6 +17,7 @@ local function TotalItem(line)
         title = ns.ItemInfo.Name(line.itemID),
         detail = string.format(L.MISSING, line.missing) .. " · " .. UI.Money(line.missingCost, line.unitPrice ~= nil),
         searchable = true,
+        scanItemID = line.itemID,
     }
 end
 
@@ -53,6 +54,7 @@ local function MaterialItem(material)
         title = ns.ItemInfo.Name(material.itemID),
         detail = MaterialDetail(material),
         searchable = IsSearchable(material.itemID),
+        scanItemID = IsSearchable(material.itemID) and material.itemID or nil,
     }
 end
 

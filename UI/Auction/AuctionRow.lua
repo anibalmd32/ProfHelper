@@ -7,8 +7,14 @@ local MATERIAL_INDENT = 18
 local SEARCH_ICON = "Interface\\Common\\UI-Searchbox-Icon"
 
 local function Search(row)
-    if row.data.searchable then
-        ns.AuctionSearch.Find(row.data.itemID)
+    local data = row.data
+    if not data.searchable then
+        return
+    end
+    if data.searchText then
+        ns.AuctionSearch.FindText(data.searchText, false)
+    else
+        ns.AuctionSearch.Find(data.itemID)
     end
 end
 

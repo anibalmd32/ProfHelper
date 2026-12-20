@@ -21,6 +21,7 @@ Data\Items\FirstAid.lua
 Data\Items\Herbs.lua
 Data\Items\Potions.lua
 Data\Items\Alchemy.lua
+Data\Items\Recipes.lua
 Data\Routes\Blacksmithing.lua
 Data\Routes\Mining.lua
 Data\Routes\Alchemy.lua
@@ -77,6 +78,9 @@ UI\Places\PlaceColumns.lua
 UI\Places\PlacesTab.lua
 UI\Auction\AuctionRow.lua
 UI\Auction\AuctionViews.lua
+UI\Auction\AuctionRecipeView.lua
+UI\Auction\AuctionProfessionCycler.lua
+UI\Auction\AuctionPanelFooter.lua
 UI\Auction\AuctionPanelToggle.lua
 UI\Auction\AuctionPanel.lua
 UI\FrameSizing.lua

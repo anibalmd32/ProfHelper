@@ -8,6 +8,7 @@ local ROW_HEIGHT = 36
 local VIEWS = {
     { key = "total", label = "AUCTION_VIEW_TOTAL", build = function(model) return UI.AuctionViews.TotalItems(model) end },
     { key = "steps", label = "AUCTION_VIEW_STEPS", build = function(model) return UI.AuctionViews.StepItems(model) end },
+    { key = "recipes", label = "AUCTION_VIEW_RECIPES", build = function(model) return UI.AuctionRecipeView.Items(model) end },
 }
 
 local panel
@@ -19,45 +20,14 @@ end
 local function CreateViewSwitch(owner)
     owner.viewButtons = {}
     for index, view in ipairs(VIEWS) do
-        local button = UI.Button(owner, L[view.label], 136, function()
+        local button = UI.Button(owner, L[view.label], 94, function()
             Settings().auctionView = view.key
             ns.UI.AuctionPanel.Refresh()
         end)
-        button:SetPoint("TOPLEFT", index == 1 and 10 or 152, -30)
+        button:SetPoint("TOPLEFT", 10 + (index - 1) * 98, -62)
         UI.AddSelectionMarker(button)
         owner.viewButtons[view.key] = button
     end
-end
-
-local function CreateFooter(owner)
-    owner.scan = UI.Button(owner, L.SCAN_PRICES, 136, function()
-        ns.AuctionScanner.Start(owner.itemIDs or {})
-    end)
-    owner.scan:SetPoint("BOTTOMLEFT", 10, 10)
-    owner.export = UI.Button(owner, L.EXPORT_AUCTIONATOR, 136, function()
-        ns.AuctionSearch.ExportToAuctionator("ProfHelper · " .. owner.model.name, owner.lines)
-    end)
-    owner.export:SetPoint("BOTTOMRIGHT", -10, 10)
-    owner.status = UI.Text(owner, "GameFontHighlightSmall", "CENTER")
-    owner.status:SetPoint("BOTTOMLEFT", owner.scan, "TOPLEFT", 0, 6)
-    owner.status:SetPoint("BOTTOMRIGHT", owner.export, "TOPRIGHT", 0, 6)
-    owner.totalLabel = UI.Text(owner, "GameFontNormal")
-    owner.totalLabel:SetPoint("BOTTOMLEFT", owner.status, "TOPLEFT", 4, 8)
-    owner.totalLabel:SetText(L.AUCTION_TOTAL)
-    owner.total = UI.Text(owner, "GameFontHighlightLarge", "RIGHT")
-    owner.total:SetPoint("BOTTOMRIGHT", owner.status, "TOPRIGHT", -4, 6)
-    owner.unknown = UI.Text(owner, "GameFontDisableSmall", "RIGHT")
-    owner.unknown:SetPoint("BOTTOMRIGHT", owner.total, "TOPRIGHT", 0, 2)
-end
-
-local function UpdateTotal(owner)
-    local total, unknown = 0, 0
-    for _, line in ipairs(owner.lines) do
-        total = total + (line.missingCost or 0)
-        unknown = unknown + (line.unitPrice == nil and 1 or 0)
-    end
-    owner.total:SetText(UI.Money(total))
-    owner.unknown:SetText(unknown > 0 and string.format(L.AUCTION_TOTAL_UNKNOWN, unknown) or "")
 end
 
 local function Create()
@@ -65,10 +35,15 @@ local function Create()
     panel:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, 0)
     panel:SetPoint("BOTTOMLEFT", AuctionHouseFrame, "BOTTOMRIGHT", 4, 0)
     panel:SetWidth(310)
+    panel:SetTitle("ProfHelper")
+    panel.cycler = UI.AuctionProfessionCycler.Create(panel, function()
+        ns.UI.AuctionPanel.Refresh()
+    end)
+    panel.cycler:SetPoint("TOP", 0, -30)
     CreateViewSwitch(panel)
-    CreateFooter(panel)
+    UI.AuctionPanelFooter.Create(panel)
     local listArea = CreateFrame("Frame", nil, panel, "InsetFrameTemplate")
-    listArea:SetPoint("TOPLEFT", 8, -58)
+    listArea:SetPoint("TOPLEFT", 8, -92)
     listArea:SetPoint("BOTTOMRIGHT", -8, 104)
     panel.list = UI.CreateScrollList(listArea, ROW_HEIGHT, UI.AuctionRow.Build, UI.AuctionRow.Bind)
     panel.empty = UI.Text(listArea, "GameFontNormal", "CENTER")
@@ -85,38 +60,39 @@ local function SelectedView()
     return VIEWS[1]
 end
 
+local function ScanItemIDs(items)
+    local itemIDs = {}
+    for _, item in ipairs(items) do
+        if item.scanItemID then
+            table.insert(itemIDs, item.scanItemID)
+        end
+    end
+    return itemIDs
+end
+
 local function ShowView(owner, model)
     local view = SelectedView()
     for key, button in pairs(owner.viewButtons) do
         UI.SetSelected(button, key == view.key)
     end
     local items = view.build(model)
+    owner.itemIDs = ScanItemIDs(items)
     owner.list:SetItems(items)
-    owner.empty:SetText(#items == 0 and L.NOTHING_TO_BUY or "")
-end
-
-local function CraftModel()
-    local skillLine = Settings().selectedSkillLine
-    local isCraft = ns.Professions[skillLine].kind == "craft"
-    return ns.Planner.Build(isCraft and skillLine or ns.SkillLines.BLACKSMITHING)
+    owner.empty:SetText(#items == 0 and (view.key == "recipes" and L.NO_RECIPES_TO_BUY or L.NOTHING_TO_BUY) or "")
+    UI.AuctionPanelFooter.UpdateTotal(owner, view.key, items)
 end
 
 function ns.UI.AuctionPanel.Refresh()
     if not (panel and panel:IsShown()) then
         return
     end
-    local model = CraftModel()
+    local model = ns.Planner.Build(UI.AuctionProfessionCycler.Selected())
     panel.model = model
     panel.lines = UI.ShoppingTab.AuctionLines(model)
-    panel.itemIDs = {}
-    for _, line in ipairs(panel.lines) do
-        table.insert(panel.itemIDs, line.itemID)
-    end
-    panel:SetTitle(string.format(L.AUCTION_PANEL_TITLE, model.name))
     panel:SetPortraitToAsset(model.icon)
+    UI.AuctionProfessionCycler.Update(panel.cycler, model)
     ShowView(panel, model)
-    UpdateTotal(panel)
-    panel.scan:SetEnabled(#panel.lines > 0 and not ns.AuctionScanner.IsBusy())
+    panel.scan:SetEnabled(#panel.itemIDs > 0 and not ns.AuctionScanner.IsBusy())
     panel.export:SetEnabled(#panel.lines > 0 and ns.AuctionSearch.HasAuctionator())
 end
 
