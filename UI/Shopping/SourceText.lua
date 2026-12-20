@@ -36,7 +36,7 @@ local function GatherText(source)
     if not source.available then
         return string.format(L.SOURCE_GATHER_LOW, source.minSkill, ProfessionName(source.skill))
     end
-    if not source.zones then
+    if not source.zones or #source.zones == 0 then
         return string.format(L.SOURCE_GATHER_READY_ANYWHERE, ProfessionName(source.skill))
     end
     return string.format(L.SOURCE_GATHER_READY, UI.ZoneNames(source.zones))

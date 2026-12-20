@@ -38,7 +38,7 @@ local function CreateProfessionSwitch(owner)
             Settings().selectedSkillLine = skillLine
             ns.UI.MainFrame.Refresh()
         end)
-        button:SetWidth(math.max(90, button:GetFontString():GetStringWidth() + 28))
+        button:SetWidth(math.max(80, button:GetFontString():GetStringWidth() + 20))
         button:SetPoint("TOPLEFT", previous or owner.header, previous and "TOPRIGHT" or "TOPLEFT", previous and 4 or 0, 0)
         UI.AddSelectionMarker(button)
         owner.switches[skillLine] = button
