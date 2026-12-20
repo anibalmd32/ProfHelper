@@ -27,9 +27,7 @@ ns.L = {
 
     CRAFTS_LEFT = "×%d",
     STEP_DONE = "Hecho",
-    CRAFT = "Craftear",
     OPEN_PROFESSION = "Abrir",
-    SMELT = "Fundir",
     RECIPE_TAG_TRAINER = "Apréndelo con el instructor",
     RECIPE_TAG_AUCTION = "Plano: búscalo en la subasta",
     RECIPE_TAG_MAGNUS = "Plano: Magnus Frostwake (tras Scholomance)",
@@ -124,9 +122,6 @@ ns.L = {
     AUCTIONATOR_MISSING = "Auctionator no está activo.",
     AUCTIONATOR_LIST_CREATED = "Lista \"%s\" creada en Auctionator.",
     AUCTIONATOR_LIST_FAILED = "Auctionator rechazó la lista.",
-    RECIPE_NOT_FOUND = "No encuentro la receta. Abre la profesión una vez para que la lea.",
-    REQUIREMENT_MISSING = "Te falta: %s.",
-    NOT_ENOUGH_REAGENTS = "No tienes materiales para craftear esto.",
 
     AUCTION_PANEL_TITLE = "ProfHelper · %s",
     AUCTION_TOTAL = "Total a comprar",

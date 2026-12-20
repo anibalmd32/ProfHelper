@@ -7,13 +7,6 @@ local L = ns.L
 local ROW_HEIGHT = 44
 local SECTION_HEIGHT = 30
 
-local function ActionLabel(model)
-    if not ns.Crafter.IsProfessionOpen(model.skillLine) then
-        return L.OPEN_PROFESSION
-    end
-    return model.kind == "gather" and L.SMELT or L.CRAFT
-end
-
 local function TitleText(entry, model)
     local step = entry.step
     local title = UI.StepTitle(step)
@@ -38,9 +31,8 @@ end
 local function BindAction(row, entry, model)
     local canAct = entry.status ~= "done" and model.hasProfession and entry.step.itemID ~= nil
     row.action:SetShown(canAct)
-    row.action:SetText(ActionLabel(model))
     row.OnAction = function()
-        ns.Crafter.Craft(model.skillLine, entry.step.itemID, entry.remainingCrafts or math.huge)
+        ns.Crafter.ShowRecipe(model.skillLine, entry.step.itemID)
     end
 end
 
