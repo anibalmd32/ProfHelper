@@ -60,6 +60,8 @@ end
 local function Create()
     frame = CreateFrame("Frame", FRAME_NAME, UIParent, "PortraitFrameTemplate")
     frame:SetTitle("ProfHelper")
+    frame:SetFrameStrata("HIGH")
+    frame:SetToplevel(true)
     frame:Hide()
     table.insert(UISpecialFrames, FRAME_NAME)
     frame.header = UI.Header.Create(frame)
