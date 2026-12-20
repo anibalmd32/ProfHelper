@@ -60,6 +60,7 @@ Services\Waypoints.lua
 
 Application\RouteSelector.lua
 Application\Planner.lua
+Application\TeacherOrder.lua
 Application\PlacesBuilder.lua
 Application\RouteSections.lua
 

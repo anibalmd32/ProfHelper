@@ -2,8 +2,6 @@ local _, ns = ...
 
 ns.PlacesBuilder = {}
 
-local RANK_ORDER = { APPRENTICE = 1, BASIC = 2, JOURNEYMAN = 2, EXPERT = 3, ARTISAN = 4, ALL = 5 }
-local TEACHING_KINDS = { trainer = true, book = true, quest = true }
 
 local function FactionPlaces(model, kinds, faction)
     local places = {}
@@ -13,24 +11,6 @@ local function FactionPlaces(model, kinds, faction)
         end
     end
     return places
-end
-
-local function SortedTeachers(model, faction)
-    local teachers = FactionPlaces(model, TEACHING_KINDS, faction)
-    local neededRank = model.training and model.training.rank.key
-    local function IsNeeded(place)
-        return neededRank ~= nil and ns.TrainingAdvisor.TeachesRank(place, neededRank)
-    end
-    table.sort(teachers, function(left, right)
-        if IsNeeded(left) ~= IsNeeded(right) then
-            return IsNeeded(left)
-        end
-        if left.rank ~= right.rank then
-            return RANK_ORDER[left.rank] > RANK_ORDER[right.rank]
-        end
-        return left.name < right.name
-    end)
-    return teachers
 end
 
 local function LearnedVendors(model)
@@ -133,7 +113,7 @@ end
 function ns.PlacesBuilder.Build(model)
     local faction = ns.Player.Faction()
     local rows = {}
-    Append(rows, SortedTeachers(model, faction))
+    Append(rows, ns.TeacherOrder.Sorted(model, faction))
     Append(rows, FactionPlaces(model, { forge = true }, faction))
     local vendors = LearnedVendors(model)
     Append(rows, vendors)
