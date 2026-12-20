@@ -2,7 +2,7 @@
 
 Addon de **WoW Forever** para subir profesiones sin abrir guías en el navegador. Te dice qué craftear en cada nivel, cuánto oro te falta para terminar, dónde farmear los materiales y dónde están los instructores y las forjas.
 
-Profesiones disponibles: **Herrería**, **Minería**, **Cocina**, **Primeros auxilios** y **Pesca**. Idioma: español (esMX).
+Profesiones disponibles: **Herrería**, **Minería**, **Alquimia**, **Herboristería**, **Cocina**, **Primeros auxilios** y **Pesca**. Idioma: español (esMX).
 
 ## Qué hace
 
